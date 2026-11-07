@@ -92,9 +92,10 @@ export function CollectionView(props: CollectionViewProps) {
   );
 
   const applyFilters = useCallback(
-    (next: PlpFilterState) => {
+    // searchParam: omitted → preserve current q; null → drop it
+    (next: PlpFilterState, searchParam: string | null | undefined = search) => {
       // any facet/sort mutation resets pagination
-      navigate(plpBuildUrl(basePath, { ...next, page: 1 }, search));
+      navigate(plpBuildUrl(basePath, { ...next, page: 1 }, searchParam ?? undefined));
     },
     [basePath, navigate, search]
   );
@@ -105,10 +106,10 @@ export function CollectionView(props: CollectionViewProps) {
 
   const closePanel = useCallback(() => setPanelOpen(false), []);
 
-  /** category links keep current facet filters but reset pagination */
+  /** category links keep current facets and q, but reset pagination */
   const categoryHref = useCallback(
-    (slug: string) => plpBuildUrl(`/collections/${slug}`, { ...filters, page: 1 }),
-    [filters]
+    (slug: string) => plpBuildUrl(`/collections/${slug}`, { ...filters, page: 1 }, search),
+    [filters, search]
   );
 
   const hrefForPage = useCallback(
@@ -221,8 +222,19 @@ export function CollectionView(props: CollectionViewProps) {
         </div>
 
         {/* Active filter chips */}
-        {chips.length > 0 && (
+        {(chips.length > 0 || Boolean(search)) && (
           <div className="mt-4 flex flex-wrap items-center gap-2">
+            {search && (
+              <button
+                type="button"
+                onClick={() => applyFilters(filters, null)}
+                aria-label={`Remove search filter: ${search}`}
+                className="inline-flex items-center gap-1.5 border border-line px-3 py-1.5 text-xs text-ink transition-colors hover:border-ink"
+              >
+                Search: “{search}”
+                <X className="h-3 w-3" aria-hidden />
+              </button>
+            )}
             {chips.map((chip) => (
               <button
                 key={chip.key}

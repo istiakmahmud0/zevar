@@ -101,6 +101,9 @@ export default async function CollectionPage({
     breadcrumbs = [{ label: "All Products" }];
   }
 
+  // "q" narrows the listing (e.g. header search submits to /collections/all?q=…)
+  const q = (Array.isArray(sp.q) ? sp.q[0] : sp.q)?.trim() || undefined;
+
   const { view } = await loadListing({
     basePath: `/collections/${slug}`,
     rawSearchParams: sp,
@@ -109,6 +112,7 @@ export default async function CollectionPage({
     activeCategorySlug,
     categorySlug,
     collectionSlug,
+    search: q,
   });
 
   const breadcrumbLd = {

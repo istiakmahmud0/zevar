@@ -46,8 +46,11 @@ export const useCart = create<CartState>()(
       isOpen: false,
       open: () => set({ isOpen: true }),
       close: () => set({ isOpen: false }),
-      addItem: (item, qty = 1) =>
+      addItem: (item, qty) =>
         set((state) => {
+          // omitted qty falls back to the item's own qty (callers like the PDP
+          // panel and quick view pass a full line including the stepper count)
+          const addQty = qty ?? item.qty ?? 1;
           const existing = state.items.find((i) =>
             isSameLine(i, item.productId, item.variantId)
           );
@@ -55,12 +58,12 @@ export const useCart = create<CartState>()(
             return {
               items: state.items.map((i) =>
                 isSameLine(i, item.productId, item.variantId)
-                  ? { ...i, qty: clampQty(i.qty + qty, i.maxQty) }
+                  ? { ...i, qty: clampQty(i.qty + addQty, i.maxQty) }
                   : i
               ),
             };
           }
-          return { items: [...state.items, { ...item, qty: clampQty(qty, item.maxQty) }] };
+          return { items: [...state.items, { ...item, qty: clampQty(addQty, item.maxQty) }] };
         }),
       updateQty: (productId, variantId, qty) =>
         set((state) => ({

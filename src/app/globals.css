@@ -1,26 +1,85 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-ink: #141414;
+  --color-muted: #6f6a63;
+  --color-emerald-900: #0b3c2e;
+  --color-emerald-800: #0e4a39;
+  --color-emerald-700: #145841;
+  --color-emerald-50: #f0f5f2;
+  --color-gold-500: #c6a15b;
+  --color-gold-300: #e3c98b;
+  --color-cream: #f7f4ee;
+  --color-line: #e8e4dc;
+  --font-serif: var(--cormorant), Georgia, serif;
+  --font-sans: var(--jost), system-ui, sans-serif;
+  --animate-fade-in: fade-in 0.5s ease both;
+  --animate-slide-up: slide-up 0.4s ease both;
+  --animate-marquee: marquee 22s linear infinite;
 }
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+  body {
+    @apply bg-white text-ink font-sans antialiased;
+  }
+  ::selection {
+    @apply bg-gold-500/30;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-emerald-900;
+  }
+}
+@layer utilities {
+  .container-x {
+    @apply mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10;
+  }
+  .section-y {
+    @apply py-12 sm:py-16 lg:py-20;
+  }
+  .link-underline {
+    @apply relative after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-current after:transition-all hover:after:w-full;
+  }
+  .hide-scrollbar {
+    scrollbar-width: none;
+  }
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

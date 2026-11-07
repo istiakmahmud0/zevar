@@ -122,7 +122,9 @@ export async function HomepageSectionRenderer({ section }: { section: HomepageSe
         const sourceType = asString(source.type);
         if (!label || !sourceType) continue;
         const sourceSlug = asString(source.slug);
-        const limit = asNumber(source.limit) ?? 12;
+        // section-level config.limit is the default; a tab's source.limit can
+        // still override per-tab when config.limit is unset
+        const limit = asNumber(config.limit) ?? asNumber(source.limit) ?? 12;
 
         let items: ProductCardData[] = [];
         try {

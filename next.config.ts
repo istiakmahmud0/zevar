@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  /* Classic dynamic rendering: cookies()/DB access marks routes dynamic automatically.
+     cacheComponents (Next 16 default) requires Suspense/"use cache" per page — the
+     codebase targets classic semantics (see docs/superpowers/plans). */
+  cacheComponents: false,
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },

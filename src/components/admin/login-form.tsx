@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { Loader2 } from "lucide-react";
-import { adminLogin } from "@/lib/actions/admin/session";
+import { adminLogin } from "@/lib/actions/admin/auth-actions";
 import { EMPTY_ACTION_STATE } from "@/lib/actions/admin/types";
 
 export function LoginForm() {

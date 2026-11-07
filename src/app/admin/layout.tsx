@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { getAdminSession } from "@/lib/auth";
-import { adminLogout } from "@/lib/actions/admin/session";
+import { adminLogout } from "@/lib/actions/admin/auth-actions";
 import { AdminShell } from "@/components/admin/sidebar";
 
 export const metadata: Metadata = {

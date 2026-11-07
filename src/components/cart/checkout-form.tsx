@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Copy, Lock, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { useCart } from "@/components/store/cart-store";
@@ -106,10 +106,14 @@ export function CheckoutForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // Set right before clearCart() on order success so the empty-cart guard
+  // below doesn't fire for the now-empty cart and win the navigation race
+  // with router.push(`/order/…`).
+  const placedRef = useRef(false);
 
-  // Empty cart guard — bounce back to /cart.
+  // Empty cart guard — bounce back to /cart (but never after a placed order).
   useEffect(() => {
-    if (mounted && items.length === 0) router.replace("/cart");
+    if (mounted && items.length === 0 && !placedRef.current) router.replace("/cart");
   }, [mounted, items.length, router]);
 
   function setField<K extends keyof FormValues>(key: K, value: FormValues[K]) {
@@ -233,6 +237,7 @@ export function CheckoutForm({
 
       const result: PlaceOrderState = await placeOrder(null, formData);
       if (result.ok && result.orderNumber) {
+        placedRef.current = true;
         clearCart();
         router.push(`/order/${result.orderNumber}`);
         return;

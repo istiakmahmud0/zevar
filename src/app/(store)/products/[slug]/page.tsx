@@ -15,12 +15,22 @@ function absoluteUrl(url: string): string {
   return url.startsWith("http") ? url : `${siteUrl}${url}`;
 }
 
+/**
+ * The root layout title template already appends "| Zevar by Zahid" — strip a
+ * stale site-name suffix from stored SEO titles so it is never doubled
+ * (e.g. seeded rows like "Cascade Bangle Set | Zevar by Zahid").
+ */
+function bareTitle(raw: string): string {
+  const stripped = raw.replace(/\s*\|\s*Zevar by Zahid\s*$/i, "").trim();
+  return stripped || raw;
+}
+
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) return {};
 
-  const title = product.seoTitle || product.name;
+  const title = bareTitle(product.seoTitle || product.name);
   const description =
     product.seoDescription ||
     product.description ||

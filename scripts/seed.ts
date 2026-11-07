@@ -516,7 +516,7 @@ async function run() {
           salesCount: isBest ? randInt(60, 180) : randInt(0, 180),
           isFeatured: FEATURED.has(g),
           isBestSeller: isBest,
-          seoTitle: `${def.name} | Zevar by Zahid`,
+          seoTitle: def.name, // bare name — the layout title template adds "| Zevar by Zahid"
           seoDescription: `Shop the ${def.name} at Zevar by Zahid — ৳${def.price.toLocaleString("en-IN")} with cash on delivery across Bangladesh.`,
           createdAt: daysAgo(90 - g * 1.6),
           updatedAt: daysAgo(Math.min(29, Math.floor(90 - g * 1.6))),

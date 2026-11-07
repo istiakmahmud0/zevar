@@ -124,7 +124,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           <button
             type="button"
             onClick={addToCart}
-            className="absolute inset-x-0 bottom-0 z-20 hidden translate-y-full bg-ink/90 py-3 text-center text-xs uppercase tracking-[0.18em] text-white transition-transform duration-300 hover:bg-ink group-hover:translate-y-0 md:block"
+            className="absolute inset-x-0 bottom-0 z-20 hidden translate-y-full bg-ink/90 py-3 text-center text-xs uppercase tracking-[0.18em] text-white transition-transform duration-300 hover:bg-ink group-hover:translate-y-0 focus-visible:translate-y-0 md:block"
           >
             Add to cart
           </button>

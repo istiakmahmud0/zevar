@@ -623,7 +623,7 @@ async function run() {
       slug: "bags",
       promos: [
         { title: "Discover the Bags Edit", cta: "Shop Now", url: "/collections/bags", image: "/banners/bags.webp" },
-        { title: "New Season Leather", cta: "Explore", url: "/categories/ladies-handbags", image: "/categories/ladies-handbags.webp" },
+        { title: "New Season Leather", cta: "Explore", url: "/collections/ladies-handbags", image: "/categories/ladies-handbags.webp" },
       ],
     },
     {
@@ -631,7 +631,7 @@ async function run() {
       slug: "watches",
       promos: [
         { title: "Timepieces That Last", cta: "Shop Watches", url: "/collections/watches", image: "/banners/watches.webp" },
-        { title: "The Luxury Vault", cta: "Explore", url: "/categories/luxury-watches", image: "/categories/luxury-watches.webp" },
+        { title: "The Luxury Vault", cta: "Explore", url: "/collections/luxury-watches", image: "/categories/luxury-watches.webp" },
       ],
     },
     {
@@ -639,7 +639,7 @@ async function run() {
       slug: "girls-ornaments",
       promos: [
         { title: "The Jewellery Edit", cta: "Shop Now", url: "/collections/girls-ornaments", image: "/banners/jewelry.webp" },
-        { title: "Everyday Earrings", cta: "Explore", url: "/categories/earrings", image: "/categories/earrings.webp" },
+        { title: "Everyday Earrings", cta: "Explore", url: "/collections/earrings", image: "/categories/earrings.webp" },
       ],
     },
   ];
@@ -662,7 +662,7 @@ async function run() {
       subDefs.map(([name, slug], i) => ({
         groupId: catGroup.id,
         label: name,
-        url: `/categories/${slug}`,
+        url: `/collections/${slug}`,
         sortOrder: i,
       }))
     );
@@ -676,7 +676,7 @@ async function run() {
       MENU_COLOR_SETS[topSlug].map((colorName, i) => ({
         groupId: colorGroup.id,
         label: colorName,
-        url: `/categories/${topSlug}?color=${slugify(colorName)}`,
+        url: `/collections/${topSlug}?colors=${slugify(colorName)}`,
         colorHex: colorHexByName.get(colorName) ?? null,
         sortOrder: i,
       }))

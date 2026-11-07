@@ -213,7 +213,6 @@ function SectionModal({
   const [tabbedViewAll, setTabbedViewAll] = useState("");
   const [banners, setBanners] = useState<PromoBannerRow[]>([]);
   const [noticeItems, setNoticeItems] = useState<NoticeRow[]>([]);
-  const [shopLayout, setShopLayout] = useState("grid");
   const [gridSource, setGridSource] = useState<{ type: string; slug: string; gender: string; limit: string }>({
     type: "bestseller",
     slug: "",
@@ -221,7 +220,6 @@ function SectionModal({
     limit: "8",
   });
   const [simpleLimit, setSimpleLimit] = useState("8");
-  const [showroom, setShowroom] = useState({ image: [] as string[], ctaLabel: "Visit us", ctaUrl: "/pages/showroom" });
 
   const [loadedFor, setLoadedFor] = useState<number | "new" | null>(null);
   const key = payload ? (payload.id ?? "new") : null;
@@ -260,7 +258,6 @@ function SectionModal({
 
     setBanners(Array.isArray(cfg.banners) ? (cfg.banners as PromoBannerRow[]) : []);
     setNoticeItems(Array.isArray(cfg.items) ? (cfg.items as NoticeRow[]) : []);
-    setShopLayout(typeof cfg.layout === "string" ? cfg.layout : "grid");
     const src = (cfg.source ?? {}) as Record<string, unknown>;
     setGridSource({
       type: typeof src.type === "string" ? src.type : "bestseller",
@@ -269,11 +266,6 @@ function SectionModal({
       limit: String(cfg.limit ?? 8),
     });
     setSimpleLimit(String(cfg.limit ?? 8));
-    setShowroom({
-      image: typeof cfg.image === "string" && cfg.image ? [cfg.image] : [],
-      ctaLabel: typeof cfg.ctaLabel === "string" ? cfg.ctaLabel : "Visit us",
-      ctaUrl: typeof cfg.ctaUrl === "string" ? cfg.ctaUrl : "/pages/showroom",
-    });
     setError(null);
   }
   if (!open && loadedFor !== null) setLoadedFor(null);
@@ -304,8 +296,6 @@ function SectionModal({
         return { banners };
       case "notice":
         return { items: noticeItems };
-      case "shop_by_category":
-        return { layout: shopLayout };
       case "product_grid":
         return {
           source: { type: gridSource.type, slug: gridSource.slug },
@@ -315,12 +305,6 @@ function SectionModal({
       case "featured_collections":
       case "brands":
         return { limit: Number(simpleLimit || 8) };
-      case "showroom":
-        return {
-          image: showroom.image[0] ?? null,
-          ctaLabel: showroom.ctaLabel,
-          ctaUrl: showroom.ctaUrl,
-        };
       default:
         return {};
     }
@@ -469,15 +453,6 @@ function SectionModal({
 
         {type === "promo_banner" ? <BannersEditor banners={banners} setBanners={setBanners} /> : null}
 
-        {type === "shop_by_category" ? (
-          <FormRow label="Layout">
-            <select className={inputCls} value={shopLayout} onChange={(e) => setShopLayout(e.target.value)}>
-              <option value="grid">Grid — uniform tiles</option>
-              <option value="rows">Rows — large editorial rows</option>
-            </select>
-          </FormRow>
-        ) : null}
-
         {type === "product_grid" ? (
           <FormGrid>
             <FormRow label="Source type">
@@ -542,34 +517,6 @@ function SectionModal({
               onChange={(e) => setSimpleLimit(e.target.value)}
             />
           </FormRow>
-        ) : null}
-
-        {type === "showroom" ? (
-          <div className="space-y-4">
-            <ImageUploader
-              value={showroom.image}
-              onChange={(image) => setShowroom((s) => ({ ...s, image }))}
-              label="Showroom image"
-              max={1}
-              aspect="aspect-[4/3]"
-            />
-            <FormGrid>
-              <FormRow label="CTA label">
-                <input
-                  className={inputCls}
-                  value={showroom.ctaLabel}
-                  onChange={(e) => setShowroom((s) => ({ ...s, ctaLabel: e.target.value }))}
-                />
-              </FormRow>
-              <FormRow label="CTA link">
-                <input
-                  className={inputCls}
-                  value={showroom.ctaUrl}
-                  onChange={(e) => setShowroom((s) => ({ ...s, ctaUrl: e.target.value }))}
-                />
-              </FormRow>
-            </FormGrid>
-          </div>
         ) : null}
       </div>
 

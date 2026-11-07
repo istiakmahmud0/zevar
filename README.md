@@ -56,7 +56,7 @@ The admin user is created by `pnpm db:seed` from these variables in **`.env.loca
 | `ADMIN_PASSWORD` | Admin login password (default `ZevarAdmin@2026`) |
 | `ADMIN_NAME` | Admin display name |
 
-Demo customer (sign in at `/login`): `nusrat@example.com` / `Customer@123`.
+Demo customer (sign in at `/account/login`): `nusrat@example.com` / `Customer@123`.
 
 ## Environment variables
 

@@ -24,6 +24,7 @@ export const metadata: Metadata = {
   },
   description:
     "Zevar by Zahid — premium fashion accessories for Bangladesh. Handpicked bags, watches and girls' ornaments, delivered across the country.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   openGraph: {
     title: "Zevar by Zahid — Premium Fashion Accessories",
     description:

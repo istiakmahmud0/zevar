@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
@@ -28,5 +29,15 @@ export const useWishlist = create<WishlistState>()(
   )
 );
 
-/** Reactive per-product selector: re-renders when membership changes. */
-export const useWishlistHas = (id: number) => useWishlist((s) => s.ids.includes(id));
+/**
+ * Hydration-safe per-product membership: the server snapshot is always false,
+ * so SSR markup matches the first client render, then the real (possibly
+ * persisted) state syncs in via useSyncExternalStore.
+ */
+export function useWishlistHas(id: number): boolean {
+  return useSyncExternalStore(
+    useWishlist.subscribe,
+    () => useWishlist.getState().ids.includes(id),
+    () => false
+  );
+}

@@ -152,87 +152,118 @@ export async function placeOrder(
     const shippingFee = computeShippingFee(settings.shipping, data.division, subtotal);
     const total = subtotal + shippingFee;
 
-    // 5) Manual bKash / Nagad details (COD needs none)
+    // 5) Payment details per configured mode:
+    //    - manual: TrxID (+ optional sender number) from the customer.
+    //    - gateway (v1): verified-later without TrxID — payment is completed
+    //      via customer contact; the gateway stub is never invoked.
     let paymentDetails: Record<string, string> | null = null;
     if (data.paymentMethod !== "cod") {
-      const manual = validateManualPayment(data.paymentMethod, {
-        trxId: data.trxId,
-        senderNumber: data.senderNumber,
-      });
-      if (!manual.ok) {
-        return { ok: false, error: manual.error ?? "Please check your payment details." };
+      const mode = settings.payment[data.paymentMethod].mode;
+      if (mode === "manual") {
+        if (!data.trxId || data.trxId.trim().length < 6) {
+          return {
+            ok: false,
+            error: "TrxID is required for bKash/Nagad payment",
+            fieldErrors: { trxId: "TrxID is required for bKash/Nagad payment" },
+          };
+        }
+        const manual = validateManualPayment(data.paymentMethod, {
+          trxId: data.trxId,
+          senderNumber: data.senderNumber,
+        });
+        if (!manual.ok) {
+          return { ok: false, error: manual.error ?? "Please check your payment details." };
+        }
+        paymentDetails = {
+          trxId: (data.trxId ?? "").trim().toUpperCase(),
+          ...(data.senderNumber ? { senderNumber: data.senderNumber.trim() } : {}),
+        };
+      } else {
+        paymentDetails = {
+          note: "gateway-mode order, payment to be completed via customer contact",
+        };
       }
-      paymentDetails = {
-        trxId: (data.trxId ?? "").trim().toUpperCase(),
-        ...(data.senderNumber ? { senderNumber: data.senderNumber.trim() } : {}),
-      };
     }
 
     // 6) Persist order + items + first event + stock updates atomically
     const session = await getCustomerSession();
-    const orderNumber = generateOrderNumber();
 
-    await db.transaction(async (tx) => {
-      const [order] = await tx
-        .insert(orders)
-        .values({
-          orderNumber,
-          customerId: session?.id ?? null,
-          customerName: data.customerName,
-          email: data.email ? data.email : null,
-          phone: data.phone,
-          division: data.division,
-          district: data.district,
-          addressLine: data.addressLine,
-          postcode: data.postcode ? data.postcode : null,
-          notes: data.notes ? data.notes : null,
-          subtotal,
-          shippingFee,
-          total,
-          paymentMethod: data.paymentMethod,
-          paymentStatus: "pending",
-          paymentDetails,
-          status: "pending",
-        })
-        .returning({ id: orders.id });
-
-      await tx.insert(orderItems).values(
-        priced.map((p) => ({
-          orderId: order.id,
-          productId: p.product.id,
-          variantId: p.variant?.id ?? null,
-          name: p.product.name,
-          variantName: p.variant?.name ?? null,
-          sku: p.variant?.sku ?? p.product.sku,
-          image: p.variant?.image ?? p.product.images[0] ?? null,
-          unitPrice: p.unitPrice,
-          qty: p.line.qty,
-          lineTotal: p.lineTotal,
-        }))
-      );
-
-      await tx.insert(orderEvents).values({
-        orderId: order.id,
-        status: "pending",
-        note: "Order placed",
-      });
-
-      for (const p of priced) {
-        await tx
-          .update(products)
-          .set({
-            stock: sql`GREATEST(${products.stock} - ${p.line.qty}, 0)`,
-            salesCount: sql`${products.salesCount} + ${p.line.qty}`,
+    async function insertOrder(orderNumber: string) {
+      await db.transaction(async (tx) => {
+        const [order] = await tx
+          .insert(orders)
+          .values({
+            orderNumber,
+            customerId: session?.id ?? null,
+            customerName: data.customerName,
+            email: data.email ? data.email : null,
+            phone: data.phone,
+            division: data.division,
+            district: data.district,
+            addressLine: data.addressLine,
+            postcode: data.postcode ? data.postcode : null,
+            notes: data.notes ? data.notes : null,
+            subtotal,
+            shippingFee,
+            total,
+            paymentMethod: data.paymentMethod,
+            paymentStatus: "pending",
+            paymentDetails,
+            status: "pending",
           })
-          .where(eq(products.id, p.product.id));
-        if (p.variant) {
+          .returning({ id: orders.id });
+
+        await tx.insert(orderItems).values(
+          priced.map((p) => ({
+            orderId: order.id,
+            productId: p.product.id,
+            variantId: p.variant?.id ?? null,
+            name: p.product.name,
+            variantName: p.variant?.name ?? null,
+            sku: p.variant?.sku ?? p.product.sku,
+            image: p.variant?.image ?? p.product.images[0] ?? null,
+            unitPrice: p.unitPrice,
+            qty: p.line.qty,
+            lineTotal: p.lineTotal,
+          }))
+        );
+
+        await tx.insert(orderEvents).values({
+          orderId: order.id,
+          status: "pending",
+          note: "Order placed",
+        });
+
+        for (const p of priced) {
           await tx
-            .update(productVariants)
-            .set({ stock: sql`GREATEST(${productVariants.stock} - ${p.line.qty}, 0)` })
-            .where(eq(productVariants.id, p.variant.id));
+            .update(products)
+            .set({
+              stock: sql`GREATEST(${products.stock} - ${p.line.qty}, 0)`,
+              salesCount: sql`${products.salesCount} + ${p.line.qty}`,
+            })
+            .where(eq(products.id, p.product.id));
+          if (p.variant) {
+            await tx
+              .update(productVariants)
+              .set({ stock: sql`GREATEST(${productVariants.stock} - ${p.line.qty}, 0)` })
+              .where(eq(productVariants.id, p.variant.id));
+          }
         }
+      });
+    }
+
+    let orderNumber = generateOrderNumber();
+    try {
+      await insertOrder(orderNumber);
+    } catch (error) {
+      // Rare order-number collision (unique index) — regenerate once and retry.
+      if ((error as { code?: string }).code === "23505") {
+        orderNumber = generateOrderNumber();
+        await insertOrder(orderNumber);
+      } else {
+        throw error;
       }
-    });
+    }
 
     return { ok: true, orderNumber };
   } catch (error) {

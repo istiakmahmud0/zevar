@@ -17,7 +17,7 @@ import {
   resolvePaymentMethods,
   type PaymentMethodId,
 } from "@/lib/payments";
-import { checkoutSchema } from "@/lib/validators";
+import { checkoutSchema, manualPaymentFieldErrors } from "@/lib/validators";
 import type { PaymentSettings, ShippingSettings } from "@/lib/settings";
 import { cn, formatBDT } from "@/lib/utils";
 
@@ -185,16 +185,26 @@ export function CheckoutForm({
     setServerError(null);
 
     const parsed = checkoutSchema.safeParse(values);
+    const fieldErrors: Record<string, string> = {};
     if (!parsed.success) {
-      const fieldErrors: Record<string, string> = {};
       for (const issue of parsed.error.issues) {
         const key = String(issue.path[0] ?? "");
         if (key && !fieldErrors[key]) fieldErrors[key] = issue.message;
       }
+    }
+    // A TrxID is only required in manual bKash / Nagad mode — gateway-mode
+    // orders (v1) are completed via customer contact, without a TrxID.
+    if (
+      values.paymentMethod !== "cod" &&
+      settings.payment[values.paymentMethod].mode === "manual"
+    ) {
+      Object.assign(fieldErrors, manualPaymentFieldErrors(values));
+    }
+    if (Object.keys(fieldErrors).length > 0) {
       setErrors(fieldErrors);
-      const firstKey = parsed.error.issues[0]?.path[0];
+      const firstKey = Object.keys(fieldErrors)[0];
       if (firstKey) {
-        document.getElementById(`checkout-${String(firstKey)}`)?.focus();
+        document.getElementById(`checkout-${firstKey}`)?.focus();
       }
       return;
     }
@@ -519,8 +529,7 @@ export function CheckoutForm({
               selectedMethod.id !== "cod" &&
               settings.payment[selectedMethod.id].mode === "gateway" && (
                 <p className="mt-4 border border-line bg-cream/60 px-5 py-4 text-xs leading-relaxed text-muted">
-                  You will be redirected to {selectedMethod.label} to complete the payment
-                  securely after placing the order.
+                  Place your order — our team will contact you to complete payment securely.
                 </p>
               )}
           </section>

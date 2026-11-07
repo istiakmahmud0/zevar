@@ -11,39 +11,42 @@ export const BD_PHONE_MESSAGE = "Enter a valid BD phone number (01XXXXXXXXX)";
 
 /* ------------------------------ Checkout ------------------------------ */
 
-export const checkoutSchema = z
-  .object({
-    customerName: z.string().trim().min(2, "Please enter your full name"),
-    email: z.string().email("Enter a valid email address").optional().or(z.literal("")),
-    phone: z.string().trim().regex(BD_PHONE_REGEX, BD_PHONE_MESSAGE),
-    division: z.string().min(1, "Select a division"),
-    district: z.string().min(1, "Select a district"),
-    addressLine: z.string().trim().min(10, "Address must be at least 10 characters"),
-    postcode: z.string().trim().max(10, "Postcode is too long").optional(),
-    notes: z.string().max(500, "Notes must be 500 characters or fewer").optional(),
-    paymentMethod: z.enum(["cod", "bkash", "nagad"]),
-    trxId: z.string().trim().max(60).optional(),
-    senderNumber: z.string().trim().optional(),
-  })
-  .superRefine((data, ctx) => {
-    // A transaction ID is required for manual bKash / Nagad payments.
-    if (data.paymentMethod !== "cod") {
-      if (!data.trxId || data.trxId.length < 6) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["trxId"],
-          message: `Enter the TrxID from your ${
-            data.paymentMethod === "bkash" ? "bKash" : "Nagad"
-          } payment SMS`,
-        });
-      }
-      if (data.senderNumber && !BD_PHONE_REGEX.test(data.senderNumber)) {
-        ctx.addIssue({ code: "custom", path: ["senderNumber"], message: BD_PHONE_MESSAGE });
-      }
-    }
-  });
+export const checkoutSchema = z.object({
+  customerName: z.string().trim().min(2, "Please enter your full name"),
+  email: z.string().email("Enter a valid email address").optional().or(z.literal("")),
+  phone: z.string().trim().regex(BD_PHONE_REGEX, BD_PHONE_MESSAGE),
+  division: z.string().min(1, "Select a division"),
+  district: z.string().min(1, "Select a district"),
+  addressLine: z.string().trim().min(10, "Address must be at least 10 characters"),
+  postcode: z.string().trim().max(10, "Postcode is too long").optional(),
+  notes: z.string().max(500, "Notes must be 500 characters or fewer").optional(),
+  paymentMethod: z.enum(["cod", "bkash", "nagad"]),
+  trxId: z.string().trim().max(60).optional(),
+  senderNumber: z.string().trim().optional(),
+});
 
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
+
+/**
+ * Manual-mode payment check (bKash / Nagad "send money, then submit TrxID").
+ * Deliberately NOT part of the shared schema: in v1, gateway-mode orders are
+ * completed via customer contact and carry no TrxID. Apply this conditionally
+ * on the method's configured mode — on the client before submit, and on the
+ * server after resolving the mode from settings.
+ */
+export function manualPaymentFieldErrors(data: CheckoutInput): Record<string, string> {
+  const errors: Record<string, string> = {};
+  if (data.paymentMethod === "cod") return errors;
+  if (!data.trxId || data.trxId.trim().length < 6) {
+    errors.trxId = `Enter the TrxID from your ${
+      data.paymentMethod === "bkash" ? "bKash" : "Nagad"
+    } payment SMS`;
+  }
+  if (data.senderNumber && !BD_PHONE_REGEX.test(data.senderNumber)) {
+    errors.senderNumber = BD_PHONE_MESSAGE;
+  }
+  return errors;
+}
 
 /* -------------------------------- Auth -------------------------------- */
 

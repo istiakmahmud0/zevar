@@ -13,6 +13,13 @@ interface OrderPageProps {
   params: Promise<{ orderNumber: string }>;
 }
 
+/** Public pages show a masked phone, e.g. 01•••••• 567 — full number stays in the customer's account. */
+function maskPhone(phone: string): string {
+  const digits = phone.trim();
+  if (digits.length < 6) return "•".repeat(digits.length);
+  return `${digits.slice(0, 2)}${"•".repeat(digits.length - 5)} ${digits.slice(-3)}`;
+}
+
 export async function generateMetadata({ params }: OrderPageProps): Promise<Metadata> {
   const { orderNumber } = await params;
   return {
@@ -40,6 +47,7 @@ export default async function OrderConfirmationPage({ params }: OrderPageProps) 
   const firstName = order.customerName.trim().split(/\s+/)[0] ?? "";
   const isManualPayment = order.paymentMethod !== "cod";
   const paymentPending = isManualPayment && order.paymentStatus === "pending";
+  const isGatewayMode = Boolean(order.paymentDetails?.note);
   const trxId = order.paymentDetails?.trxId;
 
   return (
@@ -55,7 +63,8 @@ export default async function OrderConfirmationPage({ params }: OrderPageProps) 
             Thank you{firstName ? `, ${firstName}` : ""}
           </h1>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
-            Your order has been placed. We will contact you at {order.phone} to confirm.
+            Your order has been placed. We will contact you at {maskPhone(order.phone)} to
+            confirm.
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm text-muted">
             <span className="font-medium tracking-[0.08em] text-ink">{order.orderNumber}</span>
@@ -137,7 +146,9 @@ export default async function OrderConfirmationPage({ params }: OrderPageProps) 
               </p>
             ) : paymentPending ? (
               <p className="mt-2 text-xs leading-relaxed text-muted">
-                We will verify your payment and confirm shortly.
+                {isGatewayMode
+                  ? "Our team will contact you to complete payment securely."
+                  : "We will verify your payment and confirm shortly."}
               </p>
             ) : (
               <p className="mt-2 text-xs leading-relaxed text-muted">Payment verified.</p>
@@ -154,18 +165,18 @@ export default async function OrderConfirmationPage({ params }: OrderPageProps) 
               id="order-address-heading"
               className="text-xs uppercase tracking-[0.2em] text-muted"
             >
-              Delivery Address
+              Delivery Area
             </h2>
-            <address className="mt-2 text-sm not-italic leading-relaxed text-ink">
-              {order.customerName}
-              <br />
-              {order.addressLine}
-              <br />
-              {order.district}, {order.division}
-              {order.postcode ? ` ${order.postcode}` : ""}
-              <br />
-              {order.phone}
-            </address>
+            <div className="mt-2 space-y-1 text-sm leading-relaxed">
+              <p className="text-ink">{firstName}</p>
+              <p className="text-muted">
+                {order.district}, {order.division}
+              </p>
+              <p className="text-muted">{maskPhone(order.phone)}</p>
+            </div>
+            <p className="mt-3 text-[11px] uppercase tracking-[0.14em] text-muted">
+              Full address hidden for your privacy
+            </p>
           </section>
         </div>
 

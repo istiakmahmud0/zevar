@@ -87,9 +87,9 @@ export function usePresence(open: boolean, exitMs = 300) {
 
   useEffect(() => {
     if (open) {
-      setMounted(true);
       let raf2 = 0;
       const raf1 = requestAnimationFrame(() => {
+        setMounted(true);
         raf2 = requestAnimationFrame(() => setVisible(true));
       });
       return () => {
@@ -97,9 +97,12 @@ export function usePresence(open: boolean, exitMs = 300) {
         cancelAnimationFrame(raf2);
       };
     }
-    setVisible(false);
+    const hideRaf = requestAnimationFrame(() => setVisible(false));
     const timer = setTimeout(() => setMounted(false), exitMs);
-    return () => clearTimeout(timer);
+    return () => {
+      cancelAnimationFrame(hideRaf);
+      clearTimeout(timer);
+    };
   }, [open, exitMs]);
 
   return { mounted, visible };

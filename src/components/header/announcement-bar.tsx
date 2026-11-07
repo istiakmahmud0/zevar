@@ -17,7 +17,6 @@ export function AnnouncementBar({ announcement }: { announcement: AnnouncementSe
     const seconds = Math.max(3, announcement.speedSeconds || 5);
     const id = setInterval(() => setIndex((i) => (i + 1) % messages.length), seconds * 1000);
     return () => clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- length is stable for rotation
   }, [messages.length, announcement.speedSeconds]);
 
   if (messages.length === 0) return null;

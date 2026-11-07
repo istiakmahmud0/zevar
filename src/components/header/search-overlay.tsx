@@ -35,26 +35,26 @@ export function SearchOverlay({ open, onClose, categories }: SearchOverlayProps)
   const [results, setResults] = useState<SearchResultItem[] | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // reset + autofocus whenever the sheet opens
+  // reset + autofocus whenever the sheet opens (deferred out of the effect body)
   useEffect(() => {
     if (!open) return;
-    setQuery("");
-    setResults(null);
-    setLoading(false);
-    requestAnimationFrame(() => inputRef.current?.focus());
-  }, [open]);
-
-  // debounced search (min 2 chars)
-  useEffect(() => {
-    const q = query.trim();
-    if (!open || q.length < 2) {
+    const raf = requestAnimationFrame(() => {
+      setQuery("");
       setResults(null);
       setLoading(false);
-      return;
-    }
-    setLoading(true);
+      inputRef.current?.focus();
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [open]);
+
+  // debounced search (min 2 chars); display is gated on the query length so
+  // stale results never show and the effect body stays setState-free
+  useEffect(() => {
+    const q = query.trim();
+    if (!open || q.length < 2) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
+      setLoading(true);
       fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: controller.signal })
         .then((res) => (res.ok ? res.json() : { items: [] }))
         .then((data: { items?: SearchResultItem[] }) => setResults(data.items ?? []))
@@ -74,7 +74,8 @@ export function SearchOverlay({ open, onClose, categories }: SearchOverlayProps)
   if (!mounted) return null;
 
   const q = query.trim();
-  const showPopular = results === null && !loading;
+  const hasQuery = open && q.length >= 2;
+  const showPopular = !hasQuery;
 
   return (
     <div
@@ -124,7 +125,7 @@ export function SearchOverlay({ open, onClose, categories }: SearchOverlayProps)
           <X className="h-6 w-6" aria-hidden />
         </button>
 
-        {results !== null && (
+        {results !== null && hasQuery && (
           <div className="mt-8">
             <p className="text-[11px] uppercase tracking-[0.22em] text-muted">
               {results.length > 0

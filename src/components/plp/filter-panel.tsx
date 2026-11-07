@@ -76,24 +76,13 @@ export function FilterPanel({
     wasOpen.current = open;
   }, [open, applied]);
 
-  // mount/unmount + translate animation phases
-  const [rendered, setRendered] = useState(open);
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    if (open) {
-      setRendered(true);
-      const raf = requestAnimationFrame(() => setShown(true));
-      return () => cancelAnimationFrame(raf);
-    }
-    setShown(false);
-    const t = setTimeout(() => setRendered(false), 300);
-    return () => clearTimeout(t);
-  }, [open]);
-
-  // focus panel, ESC to close, Tab trap, body scroll lock, focus restore
+  // focus panel, ESC to close, Tab trap, body scroll lock, focus restore.
+  // the panel itself is always mounted (kept out of the tab order via `inert`
+  // when closed) so open/close transitions are pure CSS.
   useEffect(() => {
     if (!open) return;
     const panel = panelRef.current;
+    const trigger = triggerRef?.current;
     panel?.focus();
 
     const previousOverflow = document.body.style.overflow;
@@ -123,16 +112,11 @@ export function FilterPanel({
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
-      triggerRef?.current?.focus();
+      trigger?.focus();
     };
   }, [open, onClose, triggerRef]);
 
-  if (!rendered) return null;
-
   const dirty = !plpFiltersEqual(draft, applied);
-  const activeTop = categoryTree.find(
-    (t) => t.slug === activeCategorySlug || t.children.some((c) => c.slug === activeCategorySlug)
-  );
 
   function applyDraft() {
     onApply(draft);
@@ -146,14 +130,20 @@ export function FilterPanel({
   }
 
   return (
-    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Filters">
+    <div
+      className={cn("fixed inset-0 z-50", !open && "pointer-events-none")}
+      inert={!open}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Filters"
+    >
       <button
         type="button"
         aria-label="Close filters"
         onClick={onClose}
         className={cn(
           "absolute inset-0 bg-ink/50 transition-opacity duration-300",
-          shown ? "opacity-100" : "opacity-0"
+          open ? "opacity-100" : "opacity-0"
         )}
       />
 
@@ -162,7 +152,7 @@ export function FilterPanel({
         tabIndex={-1}
         className={cn(
           "absolute inset-y-0 left-0 flex w-full max-w-sm flex-col bg-white shadow-[0_24px_80px_rgba(20,20,20,0.18)] outline-none transition-transform duration-300 ease-out",
-          shown ? "translate-x-0" : "-translate-x-full"
+          open ? "translate-x-0" : "-translate-x-full"
         )}
       >
         {/* Header */}

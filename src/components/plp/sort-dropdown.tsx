@@ -21,11 +21,6 @@ export function SortDropdown({ value, onChange }: SortDropdownProps) {
 
   const selectedLabel = SORT_OPTIONS.find((o) => o.value === value)?.label ?? "Featured";
 
-  useEffect(() => {
-    const i = SORT_OPTIONS.findIndex((o) => o.value === value);
-    setActiveIndex(i >= 0 ? i : 0);
-  }, [value]);
-
   // close on outside click
   useEffect(() => {
     if (!open) return;
@@ -40,6 +35,12 @@ export function SortDropdown({ value, onChange }: SortDropdownProps) {
   useEffect(() => {
     if (open) listRef.current?.focus();
   }, [open]);
+
+  function openMenu() {
+    const i = SORT_OPTIONS.findIndex((o) => o.value === value);
+    setActiveIndex(i >= 0 ? i : 0);
+    setOpen(true);
+  }
 
   function close(returnFocus = true) {
     setOpen(false);
@@ -56,7 +57,7 @@ export function SortDropdown({ value, onChange }: SortDropdownProps) {
     if (!open) {
       if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        setOpen(true);
+        openMenu();
       }
       return;
     }
@@ -100,7 +101,7 @@ export function SortDropdown({ value, onChange }: SortDropdownProps) {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
-        onClick={() => (open ? close() : setOpen(true))}
+        onClick={() => (open ? close() : openMenu())}
         className="flex items-center gap-2 border border-line px-4 py-2.5 text-xs uppercase tracking-[0.14em] text-ink transition-colors hover:border-ink"
       >
         <span className="text-muted">Sort:</span>

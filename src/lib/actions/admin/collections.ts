@@ -1,15 +1,57 @@
 "use server";
 
 import { z } from "zod";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { collectionProducts, collections } from "@/db/schema";
+import { collectionProducts, collections, products } from "@/db/schema";
 import { slugify } from "@/lib/utils";
 import { assertAdminSession } from "./session";
 import { pgFriendlyError, revalidateStore, zodMessage } from "./shared";
 import { COLLECTION_TYPES, type ActionState } from "./types";
 
 const UNAUTH: ActionState = { error: "Your session expired. Please sign in again." };
+
+/** Transaction handle type (drizzle node-postgres). */
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+/**
+ * Verify every picked product id still exists. Rejects BEFORE any mutation so
+ * the admin learns a product was deleted instead of the list being wiped.
+ */
+async function validateProductIds(productIds: number[]): Promise<ActionState | null> {
+  if (productIds.length === 0) return null;
+  const found = await db
+    .select({ id: products.id, name: products.name })
+    .from(products)
+    .where(inArray(products.id, productIds));
+  const foundSet = new Set(found.map((f) => f.id));
+  const missing = [...new Set(productIds.filter((id) => !foundSet.has(id)))];
+  if (missing.length) {
+    return {
+      error:
+        missing.length === 1
+          ? `A picked product (id ${missing[0]}) no longer exists. Refresh the page and re-pick products for this collection.`
+          : `${missing.length} of the picked products no longer exist. Refresh the page and re-pick products for this collection.`,
+    };
+  }
+  return null;
+}
+
+/** Sync the ordered manual product list inside the caller's transaction. */
+async function syncCollectionProducts(
+  tx: Tx,
+  collectionId: number,
+  type: string,
+  productIds: number[]
+) {
+  await tx.delete(collectionProducts).where(eq(collectionProducts.collectionId, collectionId));
+  if (type === "manual" && productIds.length) {
+    await tx
+      .insert(collectionProducts)
+      .values(productIds.map((productId, i) => ({ collectionId, productId, sortOrder: i })))
+      .onConflictDoNothing();
+  }
+}
 
 const collectionSchema = z.object({
   id: z.number().int().positive().optional(),
@@ -35,41 +77,42 @@ export async function saveCollection(payload: unknown): Promise<ActionState> {
     return { error: "Pick the category this collection pulls products from." };
   }
 
+  const invalidProducts = await validateProductIds(d.type === "manual" ? d.productIds : []);
+  if (invalidProducts) return invalidProducts;
+
   try {
-    const values = {
-      title: d.title,
-      slug: slugify(d.slug),
-      description: d.description || null,
-      image: d.image || null,
-      type: d.type,
-      categoryId: d.type === "category" ? d.categoryId : null,
-      limitCount: d.limitCount,
-      sortOrder: d.sortOrder,
-      isActive: d.isActive,
-    };
+    await db.transaction(async (tx) => {
+      const values = {
+        title: d.title,
+        slug: slugify(d.slug),
+        description: d.description || null,
+        image: d.image || null,
+        type: d.type,
+        categoryId: d.type === "category" ? d.categoryId : null,
+        limitCount: d.limitCount,
+        sortOrder: d.sortOrder,
+        isActive: d.isActive,
+      };
 
-    let collectionId = d.id ?? 0;
-    if (d.id != null) {
-      const updated = await db
-        .update(collections)
-        .set(values)
-        .where(eq(collections.id, d.id))
-        .returning({ id: collections.id });
-      if (!updated.length) return { error: "Collection not found." };
-    } else {
-      const [row] = await db.insert(collections).values(values).returning({ id: collections.id });
-      collectionId = row.id;
-    }
+      let collectionId = d.id ?? 0;
+      if (d.id != null) {
+        const updated = await tx
+          .update(collections)
+          .set(values)
+          .where(eq(collections.id, d.id))
+          .returning({ id: collections.id });
+        if (!updated.length) throw new Error("NOT_FOUND");
+        collectionId = updated[0].id;
+      } else {
+        const [row] = await tx.insert(collections).values(values).returning({ id: collections.id });
+        collectionId = row.id;
+      }
 
-    // Manual collections: sync the ordered product list.
-    await db.delete(collectionProducts).where(eq(collectionProducts.collectionId, collectionId));
-    if (d.type === "manual" && d.productIds.length) {
-      await db
-        .insert(collectionProducts)
-        .values(d.productIds.map((productId, i) => ({ collectionId, productId, sortOrder: i })))
-        .onConflictDoNothing();
-    }
+      // Manual collections: sync the ordered product list.
+      await syncCollectionProducts(tx, collectionId, d.type, d.productIds);
+    });
   } catch (e) {
+    if (e instanceof Error && e.message === "NOT_FOUND") return { error: "Collection not found." };
     return { error: pgFriendlyError(e, "collection") ?? "Could not save the collection." };
   }
 

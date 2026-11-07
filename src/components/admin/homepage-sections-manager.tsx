@@ -209,6 +209,8 @@ function SectionModal({
 
   // type-specific config state
   const [tabs, setTabs] = useState<TabSource[]>([]);
+  const [tabbedLimit, setTabbedLimit] = useState("");
+  const [tabbedViewAll, setTabbedViewAll] = useState("");
   const [banners, setBanners] = useState<PromoBannerRow[]>([]);
   const [noticeItems, setNoticeItems] = useState<NoticeRow[]>([]);
   const [shopLayout, setShopLayout] = useState("grid");
@@ -231,7 +233,31 @@ function SectionModal({
     setSortOrder(String(payload.sortOrder));
     setIsActive(payload.isActive);
     const cfg = payload.config ?? {};
-    setTabs(Array.isArray(cfg.tabs) ? (cfg.tabs as TabSource[]) : []);
+
+    // Canonical nested tabs; tolerate legacy flat {sourceType, sourceSlug} rows.
+    const TAB_TYPES = ["category", "collection", "bestseller", "new"] as const;
+    const rawTabs = Array.isArray(cfg.tabs) ? (cfg.tabs as Record<string, unknown>[]) : [];
+    const configLimit = typeof cfg.limit === "number" && cfg.limit > 0 ? cfg.limit : null;
+    setTabs(
+      rawTabs.map((t) => {
+        const source = (t.source ?? {}) as Record<string, unknown>;
+        const rawType = String(source.type ?? t.sourceType ?? "category");
+        const sourceType = (TAB_TYPES as readonly string[]).includes(rawType)
+          ? (rawType as TabSource["source"]["type"])
+          : "category";
+        const sourceSlug = String(source.slug ?? t.sourceSlug ?? "");
+        const rawGender = String(t.gender ?? "");
+        const gender = (GENDERS as readonly string[]).includes(rawGender)
+          ? (rawGender as TabSource["gender"])
+          : "";
+        const rawLimit = t.limit ?? source.limit;
+        const tabLimit = typeof rawLimit === "number" && rawLimit > 0 ? rawLimit : (configLimit ?? 12);
+        return { label: String(t.label ?? ""), source: { type: sourceType, slug: sourceSlug }, gender, limit: tabLimit };
+      })
+    );
+    setTabbedLimit(configLimit ? String(configLimit) : "");
+    setTabbedViewAll(typeof cfg.viewAllHref === "string" ? cfg.viewAllHref : "");
+
     setBanners(Array.isArray(cfg.banners) ? (cfg.banners as PromoBannerRow[]) : []);
     setNoticeItems(Array.isArray(cfg.items) ? (cfg.items as NoticeRow[]) : []);
     setShopLayout(typeof cfg.layout === "string" ? cfg.layout : "grid");
@@ -254,8 +280,26 @@ function SectionModal({
 
   function buildConfig(): Record<string, unknown> {
     switch (type) {
-      case "tabbed_products":
-        return { tabs };
+      case "tabbed_products": {
+        const nestedTabs = tabs.map((t) => ({
+          label: t.label,
+          source: {
+            type: t.source.type,
+            ...(t.source.slug ? { slug: t.source.slug } : {}),
+            // the renderer reads per-tab overrides from source.limit
+            limit: t.limit,
+          },
+          ...(t.gender ? { gender: t.gender } : {}),
+          // tab-level mirror of source.limit for forward compatibility
+          limit: t.limit,
+        }));
+        const parsedLimit = Number(tabbedLimit);
+        return {
+          tabs: nestedTabs,
+          ...(Number.isFinite(parsedLimit) && parsedLimit > 0 ? { limit: parsedLimit } : {}),
+          ...(tabbedViewAll.trim() ? { viewAllHref: tabbedViewAll.trim() } : {}),
+        };
+      }
       case "promo_banner":
         return { banners };
       case "notice":
@@ -393,7 +437,35 @@ function SectionModal({
 
         {type === "notice" ? <NoticeEditor items={noticeItems} setItems={setNoticeItems} /> : null}
 
-        {type === "tabbed_products" ? <TabsEditor tabs={tabs} setTabs={setTabs} /> : null}
+        {type === "tabbed_products" ? (
+          <div className="space-y-4">
+            <TabsEditor tabs={tabs} setTabs={setTabs} />
+            <FormGrid>
+              <FormRow
+                label="Products per tab (default)"
+                hint="Applies to every tab unless a tab sets its own limit."
+              >
+                <input
+                  className={inputCls}
+                  type="number"
+                  min={1}
+                  max={24}
+                  value={tabbedLimit}
+                  onChange={(e) => setTabbedLimit(e.target.value)}
+                  placeholder="12"
+                />
+              </FormRow>
+              <FormRow label="“View all” link" hint="Section-level CTA, defaults to /collections/all.">
+                <input
+                  className={inputCls}
+                  value={tabbedViewAll}
+                  onChange={(e) => setTabbedViewAll(e.target.value)}
+                  placeholder="/collections/new"
+                />
+              </FormRow>
+            </FormGrid>
+          </div>
+        ) : null}
 
         {type === "promo_banner" ? <BannersEditor banners={banners} setBanners={setBanners} /> : null}
 
@@ -585,6 +657,10 @@ function TabsEditor({ tabs, setTabs }: { tabs: TabSource[]; setTabs: (next: TabS
     setTabs(tabs.map((t, j) => (j === i ? { ...t, ...patch } : t)));
   }
 
+  function updateSource(i: number, patch: Partial<TabSource["source"]>) {
+    setTabs(tabs.map((t, j) => (j === i ? { ...t, source: { ...t.source, ...patch } } : t)));
+  }
+
   return (
     <div>
       <ul className="space-y-3">
@@ -602,8 +678,8 @@ function TabsEditor({ tabs, setTabs }: { tabs: TabSource[]; setTabs: (next: TabS
             <FormRow label="Source">
               <select
                 className={inputCls}
-                value={tab.sourceType}
-                onChange={(e) => update(i, { sourceType: e.target.value as TabSource["sourceType"] })}
+                value={tab.source.type}
+                onChange={(e) => updateSource(i, { type: e.target.value as TabSource["source"]["type"] })}
                 aria-label={`Tab ${i + 1} source type`}
               >
                 <option value="category">Category</option>
@@ -614,13 +690,13 @@ function TabsEditor({ tabs, setTabs }: { tabs: TabSource[]; setTabs: (next: TabS
             </FormRow>
             <FormRow
               label="Source slug"
-              hint={tab.sourceType === "category" || tab.sourceType === "collection" ? "Required." : "Not needed."}
+              hint={tab.source.type === "category" || tab.source.type === "collection" ? "Required." : "Not needed."}
             >
               <input
                 className={inputCls}
-                value={tab.sourceSlug}
-                disabled={tab.sourceType === "bestseller" || tab.sourceType === "new"}
-                onChange={(e) => update(i, { sourceSlug: e.target.value })}
+                value={tab.source.slug}
+                disabled={tab.source.type === "bestseller" || tab.source.type === "new"}
+                onChange={(e) => updateSource(i, { slug: e.target.value })}
                 placeholder="e.g. watches"
                 aria-label={`Tab ${i + 1} source slug`}
               />
@@ -640,7 +716,7 @@ function TabsEditor({ tabs, setTabs }: { tabs: TabSource[]; setTabs: (next: TabS
                 ))}
               </select>
             </FormRow>
-            <FormRow label="Max products">
+            <FormRow label="Max products" hint="Overrides the section default for this tab.">
               <input
                 className={inputCls}
                 type="number"
@@ -651,16 +727,7 @@ function TabsEditor({ tabs, setTabs }: { tabs: TabSource[]; setTabs: (next: TabS
                 aria-label={`Tab ${i + 1} limit`}
               />
             </FormRow>
-            <FormRow label="“View all” link">
-              <input
-                className={inputCls}
-                value={tab.viewAllHref}
-                onChange={(e) => update(i, { viewAllHref: e.target.value })}
-                placeholder="/collections/new"
-                aria-label={`Tab ${i + 1} view-all link`}
-              />
-            </FormRow>
-            <div className="flex items-end sm:col-span-2 lg:col-span-3">
+            <div className="flex items-end">
               <button
                 type="button"
                 onClick={() => setTabs(tabs.filter((_, j) => j !== i))}
@@ -679,7 +746,7 @@ function TabsEditor({ tabs, setTabs }: { tabs: TabSource[]; setTabs: (next: TabS
         onClick={() =>
           setTabs([
             ...tabs,
-            { label: "", sourceType: "category", sourceSlug: "", gender: "", limit: 8, viewAllHref: "" },
+            { label: "", source: { type: "category", slug: "" }, gender: "", limit: 12 },
           ])
         }
         className="mt-3 inline-flex items-center gap-1.5 border border-ink px-4 py-2 text-[11px] font-medium uppercase tracking-[0.16em] text-ink transition-colors hover:bg-ink hover:text-white"

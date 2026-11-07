@@ -193,13 +193,18 @@ export interface MegaPromoPayload {
 
 /* --------------------- homepage section config --------------------- */
 
+/**
+ * Canonical (nested) tab shape for tabbed_products sections — matches the
+ * seed and src/components/home/section-renderer.tsx:
+ *   config = { tabs: TabSource[], limit?, viewAllHref? }
+ * The editor also writes each tab's limit into source.limit (the renderer's
+ * per-tab override slot) alongside tab-level limit for forward compatibility.
+ */
 export interface TabSource {
   label: string;
-  sourceType: "category" | "collection" | "bestseller" | "new";
-  sourceSlug: string;
+  source: { type: "category" | "collection" | "bestseller" | "new"; slug: string };
   gender: Gender | "";
   limit: number;
-  viewAllHref: string;
 }
 
 export interface PromoBannerRow {

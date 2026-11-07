@@ -1,36 +1,83 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Zevar by Zahid
 
-## Getting Started
+A luxury fashion accessories e-commerce storefront for the Bangladeshi market — premium bags, watches and girls' ornaments, priced in BDT (৳) with Cash on Delivery, bKash and Nagad payments.
 
-First, run the development server:
+Built with **Next.js 16 (App Router, Turbopack) · React 19 · Tailwind CSS v4 · Drizzle ORM · PostgreSQL (Docker) · TypeScript strict**.
+
+## Features
+
+- Storefront: announcement bar, hero slideshow, mega menus, tabbed product carousels, product grids, collections, filters, pagination
+- Product pages: variants (colors / One Size), specs, related products, SEO metadata
+- Cart, wishlist and checkout (COD / bKash / Nagad with manual TrxID verification), order tracking
+- Customer accounts and an admin dashboard (products, categories, orders, homepage sections, CMS pages, site settings)
+- Fully seeded demo catalog: 52 products with real photography, 18 categories, 5 collections, 3 demo orders
+
+## Prerequisites
+
+- **Node.js ≥ 20** and **pnpm** (`npm i -g pnpm`)
+- **Docker Desktop** (runs the PostgreSQL database; `pnpm db:up` starts it automatically)
+
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install        # install dependencies
+pnpm db:up          # start Docker Postgres (zevar-db, port 5432)
+pnpm db:migrate     # apply database migrations
+pnpm db:images      # download demo imagery into public/ (~135 files, needs internet)
+pnpm db:seed        # seed the full demo catalog (idempotent — truncates first)
+pnpm dev            # start the dev server on http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Copy `.env.example` to `.env.local` and adjust before seeding — the admin account is created from it.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Script | What it does |
+| --- | --- |
+| `pnpm dev` | Start the Next.js dev server (Turbopack) |
+| `pnpm build` / `pnpm start` | Production build / serve |
+| `pnpm lint` | ESLint |
+| `pnpm db:up` | Launch Docker Postgres (`zevar-db`), starting Docker Desktop if needed |
+| `pnpm db:down` | Stop the database container |
+| `pnpm db:generate` | Generate Drizzle migrations from `src/db/schema.ts` |
+| `pnpm db:migrate` | Apply pending migrations |
+| `pnpm db:push` | Push schema directly (no migration files) |
+| `pnpm db:images` | Download/generate all demo images into `public/` |
+| `pnpm db:seed` | Seed the full demo database (safe to re-run) |
+| `pnpm db:studio` | Open Drizzle Studio |
 
-## Learn More
+## Admin & demo accounts
 
-To learn more about Next.js, take a look at the following resources:
+The admin user is created by `pnpm db:seed` from these variables in **`.env.local`**:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variable | Purpose |
+| --- | --- |
+| `ADMIN_EMAIL` | Admin login email (default `admin@zevar.com`) |
+| `ADMIN_PASSWORD` | Admin login password (default `ZevarAdmin@2026`) |
+| `ADMIN_NAME` | Admin display name |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Demo customer (sign in at `/login`): `nusrat@example.com` / `Customer@123`.
 
-## Deploy on Vercel
+## Environment variables
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Everything lives in `.env.local` (see `.env.example`): `DATABASE_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL`, `ADMIN_*`, plus optional `BKASH_*` / `NAGAD_*` gateway keys — leave the payment keys empty to use manual TrxID verification mode.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Replacing the demo images
+
+All product photography under `public/products`, `public/hero`, `public/banners` and `public/categories` is demo imagery downloaded from Unsplash (free to use). To use your own:
+
+1. Log into the **admin dashboard**, open a product and replace its images — the `images` array on each product drives the gallery and hover-swap.
+2. For a wholesale swap, drop your files into `public/products/` (1200px+ webp/jpg) and re-point products via the admin, or edit the pools in `scripts/download-images.mjs` and re-run `pnpm db:images`.
+3. Hero slides, banners and category tiles are admin-editable content (hero/banner tables and category records) — no code changes needed.
+
+## Project layout
+
+```
+src/app/          routes (storefront, admin, auth)
+src/components/   UI components
+src/db/           Drizzle schema + pooled client
+src/lib/          auth, queries, settings, utils, BD locations
+scripts/          download-images.mjs, seed.ts, docker-up.mjs
+public/           demo imagery (products, hero, banners, categories, brands)
+drizzle/          generated migrations
+```

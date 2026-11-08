@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { and, desc, ilike, or, sql, type SQL } from "drizzle-orm";
-import { Search, User } from "lucide-react";
+import { Search, User, Download } from "lucide-react";
 import { db } from "@/db";
 import { customers } from "@/db/schema";
 import { requireAdminPage } from "@/lib/actions/admin/session";
@@ -64,6 +64,16 @@ export default async function AdminCustomersPage({
       <AdminPageHeader
         title="Customers"
         subtitle={`${total} registered customer${total === 1 ? "" : "s"}`}
+        actions={
+          <a
+            href="/admin/customers/export"
+            download
+            className="inline-flex items-center gap-2 border border-ink px-4 py-2.5 text-xs font-medium uppercase tracking-[0.18em] text-ink transition-colors hover:bg-ink hover:text-white"
+          >
+            <Download className="h-4 w-4" aria-hidden />
+            Export CSV
+          </a>
+        }
       />
 
       <form

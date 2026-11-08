@@ -7,6 +7,7 @@ import { categories, products } from "@/db/schema";
 import { requireAdminPage } from "@/lib/actions/admin/session";
 import { deleteProduct, toggleProductActive } from "@/lib/actions/admin/products";
 import { formatBDT } from "@/lib/utils";
+import { ProductsCsvBar } from "@/components/admin/products-csv-bar";
 import { RowToggle } from "@/components/admin/toggle";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import {
@@ -99,6 +100,8 @@ export default async function AdminProductsPage({
           Product “{updated}” updated.
         </p>
       ) : null}
+
+      <ProductsCsvBar />
 
       <form
         method="GET"

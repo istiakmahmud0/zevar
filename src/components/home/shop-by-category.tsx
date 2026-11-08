@@ -41,14 +41,14 @@ export function ShopByCategory({ categories, title, subtitle }: ShopByCategoryPr
   } else if (count === 3) {
     const [flagship, ...rest] = categories;
     grid = (
-      <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-rows-2 lg:gap-6">
+      <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-rows-2 lg:gap-6">
         <CategoryTile
           category={flagship}
           feature
-          className="col-span-2 aspect-[4/3] lg:col-span-1 lg:aspect-auto lg:row-span-2"
+          className="col-span-2 aspect-[16/10] lg:col-span-1 lg:aspect-auto lg:row-span-2"
         />
         {rest.map((category) => (
-          <CategoryTile key={category.id} category={category} className="aspect-square lg:aspect-[4/3]" />
+          <CategoryTile key={category.id} category={category} className="aspect-square lg:aspect-[16/9]" />
         ))}
       </div>
     );

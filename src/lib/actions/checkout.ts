@@ -320,7 +320,10 @@ export async function trackOrder(
       .where(eq(orders.orderNumber, orderNumber))
       .limit(1);
 
-    if (!order || order.phone !== phone) {
+    // Phones are stored as entered at checkout (some seeded/demo orders use
+    // "01XXX-XXXXXX"), so compare digit-normalized values rather than raw strings.
+    const digits = (p: string) => p.replace(/\D+/g, "");
+    if (!order || digits(order.phone) !== digits(phone)) {
       return { ok: false, error: "No order found with this number and phone." };
     }
 

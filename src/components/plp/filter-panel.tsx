@@ -237,6 +237,7 @@ export function FilterPanel({
                   type="number"
                   min={0}
                   inputMode="numeric"
+                  autoComplete="off"
                   placeholder={String(priceBounds.min)}
                   value={draft.minPrice ?? ""}
                   onChange={(e) =>
@@ -258,6 +259,7 @@ export function FilterPanel({
                   type="number"
                   min={0}
                   inputMode="numeric"
+                  autoComplete="off"
                   placeholder={String(priceBounds.max)}
                   value={draft.maxPrice ?? ""}
                   onChange={(e) =>

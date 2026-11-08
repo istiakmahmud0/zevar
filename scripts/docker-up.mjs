@@ -1,6 +1,6 @@
 // Starts the Zevar Postgres container. Attempts to launch Docker Desktop
 // if the daemon isn't running, then waits until it is healthy.
-import { execSync, spawn } from "node:child_process";
+import { execFileSync, execSync, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 
 const DOCKER_DESKTOP = [
@@ -51,8 +51,11 @@ execSync("docker compose up -d", { stdio: "inherit" });
 const start = Date.now();
 while (Date.now() - start < 60000) {
   try {
-    const out = execSync(
-      "docker inspect --format '{{.State.Health.Status}}' zevar-db",
+    // execFileSync bypasses the shell; single quotes in a string command would
+    // be passed literally by cmd.exe on Windows (output "'healthy'" !== "healthy").
+    const out = execFileSync(
+      "docker",
+      ["inspect", "--format", "{{.State.Health.Status}}", "zevar-db"],
       { encoding: "utf8" }
     ).trim();
     if (out === "healthy") {

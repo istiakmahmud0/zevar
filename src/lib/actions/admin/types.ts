@@ -280,4 +280,5 @@ export interface FooterPayload {
   about: string;
   columns: { title: string; links: { label: string; url: string }[] }[];
   copyright: string;
+  showNewsletter: boolean;
 }

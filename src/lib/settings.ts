@@ -53,6 +53,8 @@ export interface FooterSettings {
   about: string;
   columns: { title: string; links: FooterLink[] }[];
   copyright: string;
+  /** When false, the footer "Join the Zevar Circle" signup band is hidden. */
+  showNewsletter: boolean;
 }
 
 /* ------------------------- Defaults ------------------------- */
@@ -96,9 +98,10 @@ const DEFAULTS = {
   } satisfies PaymentSettings,
   footer: {
     about:
-      "Zevar by Zahid curates premium bags, watches and girls' ornaments for the modern Bangladeshi wardrobe — genuine quality, elegant design, honest prices.",
+      "Zevar by Zahid curates premium bags, watches and girls' ornaments and men's accessories for the modern Bangladeshi wardrobe — genuine quality, elegant design, honest prices.",
     columns: [],
     copyright: "© 2026 Zevar by Zahid. All rights reserved.",
+    showNewsletter: false,
   } satisfies FooterSettings,
 } as const;
 

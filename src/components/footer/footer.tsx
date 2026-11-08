@@ -66,18 +66,20 @@ export function Footer({ settings }: { settings: SiteSettings }) {
 
   return (
     <footer className="bg-emerald-900 text-white">
-      {/* newsletter band */}
-      <div className="border-b border-white/10">
-        <div className="container-x flex flex-col items-center gap-8 py-12 text-center lg:flex-row lg:justify-between lg:text-left">
-          <div>
-            <h2 className="font-serif text-3xl font-medium sm:text-4xl">Join the Zevar Circle</h2>
-            <p className="mt-2 text-sm text-white/60">
-              Be the first to see new arrivals, private sales and styling notes.
-            </p>
+      {/* newsletter band — optional via Settings → Footer */}
+      {footer.showNewsletter ? (
+        <div className="border-b border-white/10">
+          <div className="container-x flex flex-col items-center gap-8 py-12 text-center lg:flex-row lg:justify-between lg:text-left">
+            <div>
+              <h2 className="font-serif text-3xl font-medium sm:text-4xl">Join the Zevar Circle</h2>
+              <p className="mt-2 text-sm text-white/60">
+                Be the first to see new arrivals, private sales and styling notes.
+              </p>
+            </div>
+            <NewsletterForm className="flex justify-center" />
           </div>
-          <NewsletterForm className="flex justify-center" />
         </div>
-      </div>
+      ) : null}
 
       {/* brand + link columns */}
       <div className="container-x flex flex-wrap gap-x-10 gap-y-12 py-14">

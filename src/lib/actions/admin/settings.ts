@@ -76,6 +76,7 @@ const footerSchema = z.object({
     )
     .max(4),
   copyright: z.string().trim().max(200),
+  showNewsletter: z.boolean(),
 });
 
 const SCHEMAS = {

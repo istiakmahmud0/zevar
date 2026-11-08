@@ -398,6 +398,7 @@ function FooterTab({ initial }: { initial: FooterPayload }) {
   const { pending, error, save } = useSaver();
   const [about, setAbout] = useState(initial.about);
   const [copyright, setCopyright] = useState(initial.copyright);
+  const [showNewsletter, setShowNewsletter] = useState(initial.showNewsletter);
   const [columns, setColumns] = useState(
     initial.columns.length ? initial.columns : [{ title: "", links: [{ label: "", url: "" }] }]
   );
@@ -502,7 +503,19 @@ function FooterTab({ initial }: { initial: FooterPayload }) {
         </FormRow>
       </div>
 
-      <SaveBar pending={pending} onSave={() => save("footer", { about, columns, copyright })} />
+      <div className="mt-5 border border-line bg-white p-4">
+        <label className="flex items-center justify-between gap-3">
+          <span className="text-sm text-ink">
+            Newsletter signup band
+            <span className="mt-0.5 block text-xs text-muted">
+              Shows the “Join the Zevar Circle” form above the footer columns. Subscribers are always collected in Admin → Newsletter.
+            </span>
+          </span>
+          <Toggle checked={showNewsletter} onChange={setShowNewsletter} label="Show footer newsletter band" />
+        </label>
+      </div>
+
+      <SaveBar pending={pending} onSave={() => save("footer", { about, columns, copyright, showNewsletter })} />
     </div>
   );
 }

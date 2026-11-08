@@ -889,7 +889,7 @@ async function run() {
     },
     { type: "brands", title: "Our House Lines", sortOrder: 12, config: {} },
     { type: "trust_badges", sortOrder: 13, config: {} },
-    { type: "newsletter", sortOrder: 14, config: {} },
+    { type: "newsletter", sortOrder: 14, isActive: false, config: {} },
     { type: "showroom", sortOrder: 15, config: {} },
   ]);
 
@@ -986,6 +986,7 @@ async function run() {
           },
         ],
         copyright: "© 2026 Zevar by Zahid. All rights reserved.",
+        showNewsletter: false,
       },
     },
   ]);

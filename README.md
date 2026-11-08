@@ -1,6 +1,6 @@
 # Zevar by Zahid
 
-A luxury fashion accessories e-commerce storefront for the Bangladeshi market — premium bags, watches and girls' ornaments, priced in BDT (৳) with Cash on Delivery, bKash and Nagad payments.
+A luxury fashion accessories e-commerce storefront for the Bangladeshi market — premium bags, watches, girls' ornaments and men's accessories, priced in BDT (৳) with Cash on Delivery, bKash and Nagad payments.
 
 Built with **Next.js 16 (App Router, Turbopack) · React 19 · Tailwind CSS v4 · Drizzle ORM · PostgreSQL (Docker) · TypeScript strict**.
 

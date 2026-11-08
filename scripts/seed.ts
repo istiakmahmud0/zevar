@@ -198,6 +198,19 @@ const ORNAMENTS: ProductDef[] = [
   { name: "Pearl Bobby Pins — 6 pcs", sub: "hair-accessories", price: 450, brand: "classic", gender: "girls", soldOut: true },
 ];
 
+const MENS: ProductDef[] = [
+  { name: "Anchor Leather Bracelet", sub: "mens-bracelets", price: 1250, brand: "classic", gender: "men" },
+  { name: "Onyx Beaded Bracelet", sub: "mens-bracelets", price: 1450, brand: "signature", gender: "men" },
+  { name: "Steel Curb Chain Bracelet", sub: "mens-bracelets", price: 2450, brand: "signature", gender: "men" },
+  { name: "Franco Silver Neck Chain", sub: "neck-chains", price: 2950, brand: "signature", gender: "men" },
+  { name: "Rope Chain Necklace", sub: "neck-chains", price: 3450, brand: "atelier", gender: "men", soldOut: true },
+  { name: "Cuban Link Chain — Gold Tone", sub: "neck-chains", price: 3950, brand: "atelier", gender: "men" },
+  { name: "Reversible Formal Belt", sub: "belts", price: 1850, brand: "classic", gender: "men" },
+  { name: "Casual Canvas Belt", sub: "belts", price: 950, brand: "classic", gender: "men" },
+  { name: "Classic Cufflink & Tie Clip Set", sub: "cufflinks-tie-clips", price: 1650, brand: "atelier", gender: "men" },
+  { name: "Pilot Keychain Gift Box", sub: "keychains-gifts", price: 650, brand: "classic", gender: "unisex" },
+];
+
 const COLORS: [name: string, hex: string][] = [
   ["Black", "#1A1A1A"],
   ["White", "#FFFFFF"],
@@ -259,6 +272,18 @@ const CATEGORY_TREE: { name: string; slug: string; description: string; subs: [s
       ["Rings", "rings", "Solitaires, bands and cluster settings."],
       ["Bracelets", "bracelets", "Bangles, cuffs and charm links."],
       ["Hair Accessories", "hair-accessories", "Clips, pins and pearl finishes."],
+    ],
+  },
+  {
+    name: "Men's Accessories",
+    slug: "mens-accessories",
+    description: "Bracelets, neck chains, belts, cufflinks and gifts — accessories crafted for men.",
+    subs: [
+      ["Bracelets", "mens-bracelets", "Leather, beaded and steel bracelets for men."],
+      ["Neck Chains", "neck-chains", "Curb, Franco and rope chains in silver and gold tones."],
+      ["Belts", "belts", "Formal leather and casual canvas belts."],
+      ["Cufflinks & Tie Clips", "cufflinks-tie-clips", "Polished sets for formal wear."],
+      ["Keychains & Gifts", "keychains-gifts", "Keychains, desk pieces and small gifting ideas."],
     ],
   },
 ];
@@ -330,6 +355,29 @@ const ornamentTags = (name: string, gender: Gender) => [
   "zevar",
 ];
 
+const MEN_MATERIALS = ["genuine leather", "stainless steel", "onyx and tiger-eye stone", "brass with 18k gold plating", "waxed canvas"];
+const MEN_NOTES = ["built for daily wear", "tarnish-resistant finish", "adjustable fit", "arrives in a Zevar gift box"];
+
+const menDescription = (i: number, name: string) =>
+  `The ${name} is crafted from ${MEN_MATERIALS[i % MEN_MATERIALS.length]} — ${MEN_NOTES[i % MEN_NOTES.length]}. ` +
+  `Quality-checked by hand in our Dhaka workshop and finished with secure, hard-wearing hardware. ` +
+  `A quiet, confident piece that pairs with everything from office wear to weekend denim.`;
+
+const menSpecs = (i: number) => [
+  { label: "Material", value: MEN_MATERIALS[i % MEN_MATERIALS.length] },
+  { label: "Finish", value: i % 2 === 0 ? "Polish silver tone" : "Antique gold tone" },
+  { label: "Fit", value: i % 3 === 0 ? "Adjustable, 19–22 cm" : "Standard size" },
+  { label: "Gift Ready", value: "Signature Zevar packaging" },
+  { label: "Warranty", value: "6 months manufacturing warranty" },
+];
+
+const menTags = (name: string, gender: Gender) => [
+  "mens accessories",
+  name.toLowerCase().split(" ").slice(-2).join("-"),
+  gender === "unisex" ? "unisex" : "men",
+  "zevar",
+];
+
 /* ------------------------------------------------------------------ */
 /* Main seed                                                           */
 /* ------------------------------------------------------------------ */
@@ -381,7 +429,7 @@ async function run() {
   });
 
   /* ---------------- Categories ---------------- */
-  console.log("→ categories (3 top + 15 subs) …");
+  console.log("→ categories (4 top + 20 subs) …");
   const catIdBySlug = new Map<string, number>();
   let catSort = 0;
   for (const top of CATEGORY_TREE) {
@@ -441,7 +489,7 @@ async function run() {
   }
 
   /* ---------------- Products + variants + colors ---------------- */
-  console.log("→ products (52) + variants + color joins …");
+  console.log("→ products (62) + variants + color joins …");
 
   const FEATURED = new Set([0, 3, 8, 12, 17, 19, 21, 26, 30, 35, 40, 47]);
   const BESTSELLER = new Set([1, 5, 10, 15, 18, 23, 28, 33, 44, 50]);
@@ -465,7 +513,7 @@ async function run() {
   const insertFamily = async (
     defs: ProductDef[],
     family: "bag" | "watch" | "orn",
-    skuPrefix: "ZV-B" | "ZV-W" | "ZV-O",
+    skuPrefix: "ZV-B" | "ZV-W" | "ZV-O" | "ZV-M",
     colorCycle: string[] | null,
     description: (i: number, name: string) => string,
     specs: (i: number) => { label: string; value: string }[],
@@ -570,6 +618,7 @@ async function run() {
   await insertFamily(BAGS, "bag", "ZV-B", BAG_COLOR_CYCLE, bagDescription, bagSpecs, bagTags);
   await insertFamily(WATCHES, "watch", "ZV-W", WATCH_COLOR_CYCLE, watchDescription, watchSpecs, watchTags);
   await insertFamily(ORNAMENTS, "orn", "ZV-O", null, ornamentDescription, ornamentSpecs, ornamentTags);
+  await insertFamily(MENS, "orn", "ZV-M", null, menDescription, menSpecs, menTags);
 
   /* ---------------- Collections ---------------- */
   console.log("→ collections (5 incl. Editor's Picks) …");
@@ -609,12 +658,13 @@ async function run() {
   );
 
   /* ---------------- Mega menus ---------------- */
-  console.log("→ mega menus (3 menus, groups, links, promos) …");
+  console.log("→ mega menus (4 menus, groups, links, promos) …");
 
   const MENU_COLOR_SETS: Record<string, string[]> = {
     bags: ["Black", "Brown", "Beige", "Tan", "Maroon", "Navy", "Green", "Cream"],
     watches: ["Black", "Silver", "Gold", "Brown", "Blue", "Green", "Grey", "Navy"],
     "girls-ornaments": ["Gold", "Silver", "Pink", "White", "Red", "Green", "Cream", "Multicolor"],
+    "mens-accessories": ["Black", "Brown", "Silver", "Gold", "Navy", "Grey"],
   };
 
   const MENU_DEFS: { title: string; slug: string; promos: { title: string; cta: string; url: string; image: string }[] }[] = [
@@ -640,6 +690,14 @@ async function run() {
       promos: [
         { title: "The Jewellery Edit", cta: "Shop Now", url: "/collections/girls-ornaments", image: "/banners/jewelry.webp" },
         { title: "Everyday Earrings", cta: "Explore", url: "/collections/earrings", image: "/categories/earrings.webp" },
+      ],
+    },
+    {
+      title: "Men's",
+      slug: "mens-accessories",
+      promos: [
+        { title: "The Men's Edit", cta: "Shop Now", url: "/collections/mens-accessories", image: "/banners/sale.webp" },
+        { title: "Gifts Under ৳1,000", cta: "Shop Gifts", url: "/collections/keychains-gifts", image: "/banners/gift.webp" },
       ],
     },
   ];
@@ -727,8 +785,8 @@ async function run() {
     },
   ]);
 
-  /* ---------------- Homepage sections (14) ---------------- */
-  console.log("→ homepage sections (14) …");
+  /* ---------------- Homepage sections (15) ---------------- */
+  console.log("→ homepage sections (15) …");
   await db.insert(homepageSections).values([
     { type: "hero", sortOrder: 1, config: {} },
     {
@@ -753,6 +811,7 @@ async function run() {
           { label: "Bags", source: { type: "category", slug: "bags" } },
           { label: "Watches", source: { type: "category", slug: "watches" } },
           { label: "Ornaments", source: { type: "category", slug: "girls-ornaments" } },
+          { label: "Men", source: { type: "category", slug: "mens-accessories" } },
         ],
         limit: 12,
         viewAllHref: "/collections/new-arrivals",
@@ -790,8 +849,23 @@ async function run() {
     },
     {
       type: "tabbed_products",
-      title: "Girls' Ornaments",
+      title: "Men's Accessories",
       sortOrder: 9,
+      config: {
+        tabs: [
+          { label: "All", source: { type: "category", slug: "mens-accessories" } },
+          { label: "Bracelets", source: { type: "category", slug: "mens-bracelets" } },
+          { label: "Neck Chains", source: { type: "category", slug: "neck-chains" } },
+          { label: "Belts", source: { type: "category", slug: "belts" } },
+        ],
+        limit: 12,
+        viewAllHref: "/collections/mens-accessories",
+      },
+    },
+    {
+      type: "tabbed_products",
+      title: "Girls' Ornaments",
+      sortOrder: 10,
       config: {
         tabs: [
           { label: "All", source: { type: "category", slug: "girls-ornaments" } },
@@ -805,18 +879,18 @@ async function run() {
     },
     {
       type: "promo_banner",
-      sortOrder: 10,
+      sortOrder: 11,
       config: {
         banners: [
           { image: "/banners/bags.webp", title: "The Bags Edit", ctaLabel: "Shop Bags", ctaUrl: "/collections/bags" },
-          { image: "/banners/watches.webp", title: "Timepiece Collection", ctaLabel: "Shop Watches", ctaUrl: "/collections/watches" },
+          { image: "/banners/sale.webp", title: "The Men's Edit", ctaLabel: "Shop Men's", ctaUrl: "/collections/mens-accessories" },
         ],
       },
     },
-    { type: "brands", title: "Our House Lines", sortOrder: 11, config: {} },
-    { type: "trust_badges", sortOrder: 12, config: {} },
-    { type: "newsletter", sortOrder: 13, config: {} },
-    { type: "showroom", sortOrder: 14, config: {} },
+    { type: "brands", title: "Our House Lines", sortOrder: 12, config: {} },
+    { type: "trust_badges", sortOrder: 13, config: {} },
+    { type: "newsletter", sortOrder: 14, config: {} },
+    { type: "showroom", sortOrder: 15, config: {} },
   ]);
 
   /* ---------------- Site settings ---------------- */
@@ -880,7 +954,7 @@ async function run() {
       key: "footer",
       value: {
         about:
-          "Zevar by Zahid curates premium bags, watches and girls' ornaments for the modern Bangladeshi wardrobe — genuine quality, elegant design, honest prices.",
+          "Zevar by Zahid curates premium bags, watches, girls' ornaments and men's accessories for the modern Bangladeshi wardrobe — genuine quality, elegant design, honest prices.",
         columns: [
           {
             title: "Shop",
@@ -888,6 +962,7 @@ async function run() {
               { label: "Bags", url: "/collections/bags" },
               { label: "Watches", url: "/collections/watches" },
               { label: "Girls' Ornaments", url: "/collections/girls-ornaments" },
+              { label: "Men's Accessories", url: "/collections/mens-accessories" },
               { label: "New Arrivals", url: "/collections/new-arrivals" },
               { label: "Best Sellers", url: "/collections/best-sellers" },
             ],
@@ -1186,14 +1261,14 @@ Bags and ornaments carry a 6–12 month manufacturing warranty; watches carry 24
   );
 
   const errors: string[] = [];
-  if (c.products < 52) errors.push(`expected >= 52 products, got ${c.products}`);
-  if (c.categories !== 18) errors.push(`expected 18 categories, got ${c.categories}`);
+  if (c.products < 62) errors.push(`expected >= 62 products, got ${c.products}`);
+  if (c.categories !== 24) errors.push(`expected 24 categories, got ${c.categories}`);
   if (c.colors !== 16) errors.push(`expected 16 colors, got ${c.colors}`);
-  if (c.menus !== 3) errors.push(`expected 3 mega menus, got ${c.menus}`);
+  if (c.menus !== 4) errors.push(`expected 4 mega menus, got ${c.menus}`);
   for (const row of groupsPerMenu.rows) {
     if (Number(row.n) < 2) errors.push(`mega menu ${row.menu_id} has only ${row.n} groups (need >= 2)`);
   }
-  if (c.sections !== 14) errors.push(`expected 14 homepage sections, got ${c.sections}`);
+  if (c.sections !== 15) errors.push(`expected 15 homepage sections, got ${c.sections}`);
   if (c.heroSlides !== 3) errors.push(`expected 3 hero slides, got ${c.heroSlides}`);
   if (c.settings !== 6) errors.push(`expected 6 settings groups, got ${c.settings}`);
   if (c.pages !== 5) errors.push(`expected 5 CMS pages, got ${c.pages}`);
@@ -1204,7 +1279,7 @@ Bags and ornaments carry a 6–12 month manufacturing warranty; watches carry 24
   }
   if (eventsPerOrder.rows.length !== 3) errors.push(`expected events for all 3 orders, got ${eventsPerOrder.rows.length}`);
   const soldOut = await pool.query<{ n: string }>(`SELECT count(*)::text AS n FROM products WHERE stock = 0`);
-  if (Number(soldOut.rows[0].n) !== 2) errors.push(`expected exactly 2 sold-out products, got ${soldOut.rows[0].n}`);
+  if (Number(soldOut.rows[0].n) !== 3) errors.push(`expected exactly 3 sold-out products, got ${soldOut.rows[0].n}`);
   const featured = await pool.query<{ n: string }>(`SELECT count(*)::text AS n FROM products WHERE is_featured`);
   const best = await pool.query<{ n: string }>(`SELECT count(*)::text AS n FROM products WHERE is_best_seller`);
   if (Number(featured.rows[0].n) !== 12) errors.push(`expected 12 featured products, got ${featured.rows[0].n}`);

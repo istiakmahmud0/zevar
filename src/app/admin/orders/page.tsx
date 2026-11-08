@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
-import { Search } from "lucide-react";
+import { Download, Search } from "lucide-react";
 import { db } from "@/db";
 import { orders } from "@/db/schema";
 import { requireAdminPage } from "@/lib/actions/admin/session";
@@ -84,7 +84,20 @@ export default async function AdminOrdersPage({
 
   return (
     <div>
-      <AdminPageHeader title="Orders" subtitle={`${allCount} order${allCount === 1 ? "" : "s"} in total`} />
+      <AdminPageHeader
+        title="Orders"
+        subtitle={`${allCount} order${allCount === 1 ? "" : "s"} in total`}
+        actions={
+          <a
+            href={`/admin/orders/export${status ? `?status=${status}` : ""}`}
+            download
+            className="inline-flex items-center gap-2 border border-ink px-4 py-2.5 text-xs font-medium uppercase tracking-[0.18em] text-ink transition-colors hover:bg-ink hover:text-white"
+          >
+            <Download className="h-4 w-4" aria-hidden />
+            Export CSV{status ? ` (${status})` : ""}
+          </a>
+        }
+      />
 
       <div className="mb-4 flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter by status">
         {tabs.map((t) => {

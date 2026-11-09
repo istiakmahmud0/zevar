@@ -243,6 +243,7 @@ export interface GeneralPayload {
   mapUrl: string;
   facebook: string;
   instagram: string;
+  tiktok: string;
   whatsapp: string;
 }
 

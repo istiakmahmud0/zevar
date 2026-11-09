@@ -23,6 +23,7 @@ export interface GeneralSettings {
   mapUrl: string;
   facebook: string;
   instagram: string;
+  tiktok: string;
   whatsapp: string;
 }
 
@@ -71,13 +72,14 @@ const DEFAULTS = {
     tagline: "Premium Fashion Accessories",
     logoText: "ZEVAR",
     logoImage: null,
-    phone: "+880 1700-000000",
-    email: "hello@zevar.com.bd",
+    phone: "+880 1345-731357",
+    email: "zevarbyzahid@gmail.com",
     address: "Shop No- 13/C, Ground Floor, Theme Omor Plaza, Rajshahi, Bangladesh",
     mapUrl: "https://www.google.com/maps/search/?api=1&query=Theme+Omor+Plaza,+Rajshahi",
-    facebook: "https://facebook.com",
-    instagram: "https://instagram.com",
-    whatsapp: "",
+    facebook: "https://www.facebook.com/Zevarbyzahid/",
+    instagram: "https://www.instagram.com/zevarbyzahid",
+    tiktok: "https://www.tiktok.com/@zevar.by.zahid",
+    whatsapp: "8801345731357",
   } satisfies GeneralSettings,
   trust_badges: {
     badges: [
@@ -96,8 +98,8 @@ const DEFAULTS = {
   } satisfies ShippingSettings,
   payment: {
     cod: { enabled: true, note: "Pay cash when you receive the order" },
-    bkash: { enabled: true, mode: "manual", number: "01700-000000", note: "Send money to the bKash merchant number, then enter the TrxID" },
-    nagad: { enabled: true, mode: "manual", number: "01700-000000", note: "Send money to the Nagad merchant number, then enter the TrxID" },
+    bkash: { enabled: true, mode: "manual", number: "01345-731357", note: "Send money to the bKash merchant number, then enter the TrxID" },
+    nagad: { enabled: true, mode: "manual", number: "01345-731357", note: "Send money to the Nagad merchant number, then enter the TrxID" },
   } satisfies PaymentSettings,
   footer: {
     about:

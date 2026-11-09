@@ -124,6 +124,22 @@ export function Footer({ settings }: { settings: SiteSettings }) {
                 </svg>
               </SocialLink>
             )}
+            {general.tiktok && (
+              <SocialLink href={general.tiktok} label="TikTok">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-4 w-4"
+                  aria-hidden
+                >
+                  <path d="M9 12a4 4 0 1 0 4 4V4c.6 2.5 2.4 4.4 5 5" />
+                </svg>
+              </SocialLink>
+            )}
             {general.whatsapp && (
               <SocialLink
                 href={`https://wa.me/${general.whatsapp.replace(/[^\d]/g, "")}`}

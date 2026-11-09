@@ -25,6 +25,7 @@ const generalSchema = z.object({
   mapUrl: z.string().trim().max(500),
   facebook: z.string().trim().max(255),
   instagram: z.string().trim().max(255),
+  tiktok: z.string().trim().max(255),
   whatsapp: z.string().trim().max(60),
 });
 

@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BookOpen,
   FolderTree,
   LayoutDashboard,
   Layers,
@@ -30,6 +31,7 @@ const NAV = [
   { href: "/admin/newsletter", label: "Newsletter", icon: Mail },
   { href: "/admin/content", label: "Content", icon: Palette },
   { href: "/admin/settings", label: "Settings", icon: Settings },
+  { href: "/admin/docs", label: "Docs", icon: BookOpen },
 ];
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {

@@ -265,8 +265,10 @@ export default async function AdminDocsPage() {
                 Seed-এ <b>বন্ধ</b> রাখা হয়েছে (<C>is_active = false</C>)। চালু করতে{" "}
                 <PathLink href="/admin/content/homepage" /> থেকে Visible করুন
               </>],
-              ["১৫", "Visit the Showroom", "শোরুমের ঠিকানা, ফোন, ইমেইল, সময়সূচি", <>
-                Settings → <b>General</b> (ঠিকানা/ফোন/ইমেইল) + সেকশন config-এর সময়সূচি
+              ["১৫", "Visit the Showroom", "শোরুমের ঠিকানা, ফোন, ইমেইল, সময়সূচি + Google Map", <>
+                Settings → <b>General</b> (ঠিকানা/ফোন/ইমেইল/Google Map link) + সেকশন
+                config-এর সময়সূচি। Map tile-এ নতুন link বসাতে চাইলে “Google Map link”
+                ফিল্ডে আপনার share link বসান
               </>],
             ]}
           />

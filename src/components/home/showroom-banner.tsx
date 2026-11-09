@@ -1,4 +1,4 @@
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { Clock, Mail, MapPin, Navigation, Phone } from "lucide-react";
 import type { GeneralSettings } from "@/lib/settings";
 
 export interface ShowroomBannerProps {
@@ -7,7 +7,25 @@ export interface ShowroomBannerProps {
   hours?: string;
 }
 
-/** Showroom info from settings + cream map placeholder tile. */
+/**
+ * Build a keyless Google Maps embed URL. Prefers the `query`/`q` param of the
+ * configured map link (so the embed pins the same place as the share button);
+ * falls back to the raw address for plain share links (e.g. maps.app.goo.gl).
+ */
+function mapEmbedSrc(mapUrl: string | undefined, address: string): string {
+  if (mapUrl) {
+    try {
+      const parsed = new URL(mapUrl);
+      const q = parsed.searchParams.get("query") ?? parsed.searchParams.get("q");
+      if (q) return `https://www.google.com/maps?q=${encodeURIComponent(q)}&output=embed`;
+    } catch {
+      // not a parseable URL — fall back to the address
+    }
+  }
+  return `https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`;
+}
+
+/** Showroom info from settings + embedded Google Map tile. */
 export function ShowroomBanner({ general, title, hours }: ShowroomBannerProps) {
   return (
     <section className="section-y bg-cream" aria-label="Showroom">
@@ -51,9 +69,26 @@ export function ShowroomBanner({ general, title, hours }: ShowroomBannerProps) {
             )}
           </ul>
         </div>
-        <div className="flex min-h-[280px] flex-col items-center justify-center border border-line bg-white">
-          <MapPin className="h-8 w-8 text-gold-500" strokeWidth={1} aria-hidden />
-          <p className="mt-4 text-xs uppercase tracking-[0.22em] text-muted">Map coming soon</p>
+        <div className="flex min-h-[280px] flex-col border border-line bg-white">
+          <iframe
+            src={mapEmbedSrc(general.mapUrl, general.address)}
+            title="Showroom location on Google Maps"
+            className="min-h-[280px] w-full flex-1 border-0"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+          />
+          {general.mapUrl ? (
+            <a
+              href={general.mapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 border-t border-line bg-emerald-900 px-5 py-3.5 text-[11px] font-medium uppercase tracking-[0.18em] text-white transition-colors hover:bg-emerald-800"
+            >
+              <Navigation className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
+              Get Directions
+            </a>
+          ) : null}
         </div>
       </div>
     </section>

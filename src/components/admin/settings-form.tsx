@@ -125,6 +125,7 @@ function GeneralTab({ initial }: { initial: GeneralPayload }) {
   const [phone, setPhone] = useState(initial.phone);
   const [email, setEmail] = useState(initial.email);
   const [address, setAddress] = useState(initial.address);
+  const [mapUrl, setMapUrl] = useState(initial.mapUrl);
   const [facebook, setFacebook] = useState(initial.facebook);
   const [instagram, setInstagram] = useState(initial.instagram);
   const [whatsapp, setWhatsapp] = useState(initial.whatsapp);
@@ -160,6 +161,13 @@ function GeneralTab({ initial }: { initial: GeneralPayload }) {
         <FormRow label="Address" className="sm:col-span-2">
           <input className={inputCls} value={address} onChange={(e) => setAddress(e.target.value)} />
         </FormRow>
+        <FormRow
+          label="Google Map link"
+          className="sm:col-span-2"
+          hint="Shown as the showroom map + “Get Directions” button. Paste a Google Maps share link, or leave default."
+        >
+          <input className={inputCls} value={mapUrl} onChange={(e) => setMapUrl(e.target.value)} />
+        </FormRow>
       </FormGrid>
 
       <div className="mt-4">
@@ -184,6 +192,7 @@ function GeneralTab({ initial }: { initial: GeneralPayload }) {
             phone,
             email,
             address,
+            mapUrl,
             facebook,
             instagram,
             whatsapp,

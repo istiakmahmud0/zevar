@@ -19,6 +19,8 @@ export interface GeneralSettings {
   phone: string;
   email: string;
   address: string;
+  /** Google Maps link for the showroom — used by the map tile and contact page. */
+  mapUrl: string;
   facebook: string;
   instagram: string;
   whatsapp: string;
@@ -71,7 +73,8 @@ const DEFAULTS = {
     logoImage: null,
     phone: "+880 1700-000000",
     email: "hello@zevar.com.bd",
-    address: "House 12, Road 5, Dhanmondi, Dhaka 1205",
+    address: "Shop No- 13/C, Ground Floor, Theme Omor Plaza, Rajshahi, Bangladesh",
+    mapUrl: "https://www.google.com/maps/search/?api=1&query=Theme+Omor+Plaza,+Rajshahi",
     facebook: "https://facebook.com",
     instagram: "https://instagram.com",
     whatsapp: "",

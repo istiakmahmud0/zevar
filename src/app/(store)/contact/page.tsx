@@ -39,7 +39,12 @@ async function ContactContent() {
     });
   }
   if (general.address) {
-    rows.push({ icon: MapPin, label: "Showroom", value: general.address });
+    rows.push({
+      icon: MapPin,
+      label: "Showroom",
+      value: general.address,
+      href: general.mapUrl || undefined,
+    });
   }
 
   return (

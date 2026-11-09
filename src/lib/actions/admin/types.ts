@@ -240,8 +240,10 @@ export interface GeneralPayload {
   phone: string;
   email: string;
   address: string;
+  mapUrl: string;
   facebook: string;
   instagram: string;
+  tiktok: string;
   whatsapp: string;
 }
 
